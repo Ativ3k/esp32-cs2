@@ -3,7 +3,7 @@
 #include <WiFi.h>
 #include <WiFiManager.h>
 
-#include "../display/display.h"
+#include "../globals.h"
 
 static constexpr char AP_SSID[] = "esp32-cs2-setup";
 static constexpr char MDNS_NAME[] = "esp32-cs2";
@@ -13,11 +13,15 @@ static Preferences prefs;
 String mdnsUrl = "http://" + String(MDNS_NAME) + ".local";
 
 void displayWifiStatus() {
+    u8g2.clearBuffer();
     char ipStr[32];
     snprintf(ipStr, sizeof(ipStr), "WIFI: %s", WiFi.localIP().toString().c_str());
     char rssiStr[32];
     snprintf(rssiStr, sizeof(rssiStr), "RSSI: %d", WiFi.RSSI());
-    display.showStatus(ipStr, WiFi.SSID().c_str(), rssiStr, mdnsUrl.c_str());
+    u8g2.drawStr(0, 6, ipStr);
+    u8g2.drawStr(0, 18, WiFi.SSID().c_str());
+    u8g2.drawStr(0, 30, rssiStr);
+    u8g2.drawStr(0, 42, mdnsUrl.c_str());
 }
 
 void setupWifi() {
@@ -26,7 +30,10 @@ void setupWifi() {
     String pass = prefs.getString("pass", "");
 
     if (ssid.length() > 0) {
-        display.showStatus("Connecting to:", ssid.c_str());
+        u8g2.clearBuffer();
+        u8g2.drawStr(0, 6, "Connecting to:");
+        u8g2.drawStr(0, 18, ssid.c_str());
+        u8g2.sendBuffer();
 
         WiFi.begin(ssid.c_str(), pass.c_str());
 
@@ -39,7 +46,10 @@ void setupWifi() {
             if (MDNS.begin(MDNS_NAME)) {
                 displayWifiStatus();
             } else {
-                display.showStatus("mDNS failed.", "Restarting...");
+                u8g2.clearBuffer();
+                u8g2.drawStr(0, 6, "mDNS failed.");
+                u8g2.drawStr(0, 18, "Restarting...");
+                u8g2.sendBuffer();
                 delay(2000);
                 ESP.restart();
             }
@@ -51,13 +61,21 @@ void setupWifi() {
         wm.setAPCallback([](WiFiManager* wm) {
             char apIp[32];
             snprintf(apIp, sizeof(apIp), "IP: %s", WiFi.softAPIP().toString().c_str());
-            display.showStatus("AP MODE", AP_SSID, apIp, mdnsUrl.c_str());
+            u8g2.clearBuffer();
+            u8g2.drawStr(0, 6, "AP MODE");
+            u8g2.drawStr(0, 18, AP_SSID);
+            u8g2.drawStr(0, 30, apIp);
+            u8g2.drawStr(0, 42, mdnsUrl.c_str());
+            u8g2.sendBuffer();
         });
 
         bool res = wm.autoConnect(AP_SSID);
 
         if (!res) {
-            display.showStatus("WiFi FAIL", "Restarting...");
+            u8g2.clearBuffer();
+            u8g2.drawStr(0, 6, "WiFi FAIL");
+            u8g2.drawStr(0, 18, "Restarting...");
+            u8g2.sendBuffer();
             delay(2000);
             ESP.restart();
         }
@@ -68,7 +86,10 @@ void setupWifi() {
             displayWifiStatus();
             delay(2000);
         } else {
-            display.showStatus("mDNS failed.", "Restarting...");
+            u8g2.clearBuffer();
+            u8g2.drawStr(0, 6, "mDNS failed.");
+            u8g2.drawStr(0, 18, "Restarting...");
+            u8g2.sendBuffer();
             delay(2000);
             ESP.restart();
         }

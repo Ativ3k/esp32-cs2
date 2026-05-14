@@ -3,20 +3,28 @@
 #include <ArduinoJson.h>
 #include <WebServer.h>
 
-#include "display/display.h"
+#include "../globals.h"
 
 WebServer server(80);
 
 void handlePlaying(JsonDocument doc) {
     const char* playerName = doc["player"]["name"];
     const char* steamId = doc["player"]["steamid"];
-    display.showStatus("Playing", playerName, steamId);
+    u8g2.clearBuffer();
+    u8g2.drawStr(0, 6, "Playing");
+    u8g2.drawStr(0, 18, playerName);
+    u8g2.drawStr(0, 30, steamId);
+    u8g2.sendBuffer();
 }
 
 void handleInMenu(JsonDocument doc) {
     const char* playerName = doc["player"]["name"];
     const char* steamId = doc["player"]["steamid"];
-    display.showStatus("In menu", playerName, steamId);
+    u8g2.clearBuffer();
+    u8g2.drawStr(0, 6, "In menu");
+    u8g2.drawStr(0, 18, playerName);
+    u8g2.drawStr(0, 30, steamId);
+    u8g2.sendBuffer();
 }
 
 void handlePushStats() {
