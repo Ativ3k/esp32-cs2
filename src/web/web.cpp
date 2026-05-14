@@ -8,22 +8,49 @@
 WebServer server(80);
 
 void handlePlaying(JsonDocument doc) {
-    const char* playerName = doc["player"]["name"];
-    const char* steamId = doc["player"]["steamid"];
     u8g2.clearBuffer();
-    u8g2.drawStr(0, 6, "Playing");
-    u8g2.drawStr(0, 18, playerName);
-    u8g2.drawStr(0, 30, steamId);
+
+    const char* text = "Playing";
+    int wText = u8g2.getStrWidth(text);
+    int x = (128 - wText) / 2;
+    u8g2.drawStr(x, 6, text);
+
+    const char* mapName = doc["map"]["name"] | "????";
+    int ctScore = doc["map"]["team_ct"]["score"] | 0;
+    int tScore = doc["map"]["team_t"]["score"] | 0;
+    char gameScore[32];
+    snprintf(gameScore, sizeof(gameScore), "%d %s %d", ctScore, mapName, tScore);
+    int wGameScore = u8g2.getStrWidth(gameScore);
+    int xGameScore = (128 - wGameScore) / 2;
+    u8g2.drawStr(xGameScore, 18, gameScore);
+
+    const char* playerName = doc["player"]["name"];
+    u8g2.drawStr(0, 30, playerName);
+
+    int playerHP = doc["player"]["state"]["health"] | 0;
+    int playerArmor = doc["player"]["state"]["armor"] | 0;
+
+    char playerStateStr[32];
+    snprintf(playerStateStr, sizeof(playerStateStr), "HP: %d | Armor: %d", playerHP, playerArmor);
+    u8g2.drawStr(0, 42, playerStateStr);
+
     u8g2.sendBuffer();
 }
 
 void handleInMenu(JsonDocument doc) {
-    const char* playerName = doc["player"]["name"];
-    const char* steamId = doc["player"]["steamid"];
     u8g2.clearBuffer();
-    u8g2.drawStr(0, 6, "In menu");
+
+    const char* text = "In menu";
+    int width = u8g2.getStrWidth(text);
+    int x = (128 - width) / 2;
+    u8g2.drawStr(x, 6, text);
+
+    const char* playerName = doc["player"]["name"];
     u8g2.drawStr(0, 18, playerName);
+
+    const char* steamId = doc["player"]["steamid"];
     u8g2.drawStr(0, 30, steamId);
+
     u8g2.sendBuffer();
 }
 
@@ -43,7 +70,6 @@ void handlePushStats() {
         handlePlaying(doc);
     }
 
-    Serial.println(strcmp(activity, "playing") == 0);
     server.send(200, "text/plain", "OK");
 }
 
