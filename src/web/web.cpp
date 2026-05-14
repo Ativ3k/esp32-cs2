@@ -16,10 +16,17 @@ void handlePlaying(JsonDocument doc) {
     u8g2.drawStr(x, 6, text);
 
     const char* mapName = doc["map"]["name"] | "????";
+    const char* playerTeam = doc["player"]["team"] | "??";
+    bool playerIsCt = strcmp(playerTeam, "CT") == 0;
     int ctScore = doc["map"]["team_ct"]["score"] | 0;
     int tScore = doc["map"]["team_t"]["score"] | 0;
+
     char gameScore[32];
-    snprintf(gameScore, sizeof(gameScore), "%d - %s - %d", ctScore, mapName, tScore);
+    if (playerIsCt) {
+        snprintf(gameScore, sizeof(gameScore), ">> %d - %s - %d", ctScore, mapName, tScore);
+    } else {
+        snprintf(gameScore, sizeof(gameScore), "%d - %s - %d <<", ctScore, mapName, tScore);
+    }
     int wGameScore = u8g2.getStrWidth(gameScore);
     int xGameScore = (128 - wGameScore) / 2;
     u8g2.drawStr(xGameScore, 18, gameScore);
@@ -39,7 +46,7 @@ void handlePlaying(JsonDocument doc) {
     int assists = doc["player"]["match_stats"]["assists"] | 0;
     int deaths = doc["player"]["match_stats"]["deaths"] | 0;
     char playerStatsStr[32];
-    snprintf(playerStatsStr, sizeof(playerStatsStr), "K/D/A: %d/%d/%d - K/D: %d", kills, assists, deaths);
+    snprintf(playerStatsStr, sizeof(playerStatsStr), "K/D/A: %d/%d/%d", kills, assists, deaths);
     u8g2.drawStr(0, 54, playerStatsStr);
     u8g2.sendBuffer();
 }
