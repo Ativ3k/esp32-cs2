@@ -22,6 +22,7 @@ void setup() {
 
     delay(3000);
     Serial.println("Starting web server...");
+    webInit();
 }
 void loop() {
     webLoop();

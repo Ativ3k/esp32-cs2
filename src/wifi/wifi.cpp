@@ -9,7 +9,6 @@ static constexpr char AP_SSID[] = "esp32-cs2-setup";
 static constexpr char MDNS_NAME[] = "esp32-cs2";
 
 static Preferences prefs;
-static Display display;
 
 String mdnsUrl = "http://" + String(MDNS_NAME) + ".local";
 
